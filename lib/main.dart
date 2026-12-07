@@ -23,54 +23,88 @@ class CatAIManager extends StatelessWidget {
           brightness: Brightness.dark,
         ),
       ),
-      home: const Dashboard(),
+      home: const MainScreen(),
     );
   }
 }
 
-class Dashboard extends StatefulWidget {
-  const Dashboard({super.key});
+class MainScreen extends StatefulWidget {
+  const MainScreen({super.key});
 
   @override
-  State<Dashboard> createState() => _DashboardState();
+  State<MainScreen> createState() => _MainScreenState();
 }
 
-class _DashboardState extends State<Dashboard> {
+class _MainScreenState extends State<MainScreen> {
   int selected = 0;
-  int videoCount = 0;
-  String status = 'AI Engine မချိတ်ဆက်ရသေးပါ';
+  bool autoMode = false;
+  bool notifications = true;
+  String morePage = 'More';
 
-  void notice(String message) {
+  void message(String text) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
+      SnackBar(content: Text(text)),
+    );
+  }
+
+  Widget heading(String text, {String? subtitle}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(text, style: const TextStyle(
+            fontSize: 25, fontWeight: FontWeight.bold)),
+          if (subtitle != null) ...[
+            const SizedBox(height: 5),
+            Text(subtitle,
+              style: const TextStyle(color: Colors.white54)),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget tile(IconData icon, String title, String subtitle,
+      {VoidCallback? onTap}) {
+    return Card(
+      color: panel,
+      child: ListTile(
+        leading: Icon(icon, color: purple, size: 27),
+        title: Text(title),
+        subtitle: Text(subtitle,
+          style: const TextStyle(color: Colors.white54)),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: onTap,
+      ),
     );
   }
 
   Widget stat(String title, String value, IconData icon) {
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.all(15),
+        padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: panel,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(15),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, color: purple, size: 25),
+            Icon(icon, color: purple),
             const SizedBox(height: 12),
-            Text(value,
-                style: const TextStyle(
-                    fontSize: 23, fontWeight: FontWeight.bold)),
-            Text(title, style: const TextStyle(color: Colors.white60)),
+            Text(value, style: const TextStyle(
+              fontSize: 23, fontWeight: FontWeight.bold)),
+            Text(title, style: const TextStyle(
+              color: Colors.white54, fontSize: 12)),
           ],
         ),
       ),
     );
   }
 
-  Widget actionButton(
-      String title, IconData icon, VoidCallback action) {
+  Widget primaryButton(String title, IconData icon,
+      VoidCallback action) {
     return SizedBox(
       width: double.infinity,
       child: ElevatedButton.icon(
@@ -81,9 +115,6 @@ class _DashboardState extends State<Dashboard> {
           backgroundColor: purple,
           foregroundColor: Colors.white,
           padding: const EdgeInsets.all(16),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
         ),
       ),
     );
@@ -91,25 +122,30 @@ class _DashboardState extends State<Dashboard> {
 
   @override
   Widget build(BuildContext context) {
+    final pages = [
+      homePage(),
+      discoverPage(),
+      studioPage(),
+      schedulePage(),
+      morePage(),
+    ];
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: bg,
         title: const Text('🐱 CAT AI MANAGER',
-            style: TextStyle(fontWeight: FontWeight.bold)),
+          style: TextStyle(fontWeight: FontWeight.bold)),
         actions: [
           IconButton(
-            onPressed: () => notice(status),
+            onPressed: () => message(
+              'Notification service မချိတ်ဆက်ရသေးပါ'),
             icon: const Icon(Icons.notifications_none),
           ),
         ],
       ),
       body: IndexedStack(
         index: selected,
-        children: [
-          dashboardPage(),
-          createPage(),
-          schedulePage(),
-        ],
+        children: pages,
       ),
       bottomNavigationBar: NavigationBar(
         backgroundColor: panel,
@@ -120,101 +156,126 @@ class _DashboardState extends State<Dashboard> {
         },
         destinations: const [
           NavigationDestination(
-            icon: Icon(Icons.dashboard_outlined),
-            label: 'Home',
-          ),
+            icon: Icon(Icons.home_outlined), label: 'Home'),
           NavigationDestination(
-            icon: Icon(Icons.video_call_outlined),
-            label: 'Create',
-          ),
+            icon: Icon(Icons.travel_explore), label: 'Discover'),
           NavigationDestination(
-            icon: Icon(Icons.calendar_month_outlined),
-            label: 'Schedule',
-          ),
+            icon: Icon(Icons.video_library_outlined), label: 'Studio'),
+          NavigationDestination(
+            icon: Icon(Icons.calendar_month), label: 'Schedule'),
+          NavigationDestination(
+            icon: Icon(Icons.settings_outlined), label: 'More'),
         ],
       ),
     );
   }
 
-  Widget dashboardPage() {
+  Widget homePage() {
     return ListView(
       padding: const EdgeInsets.all(18),
       children: [
         const Text('WELCOME BACK 👋',
-            style: TextStyle(color: purple, letterSpacing: 2)),
+          style: TextStyle(color: purple, letterSpacing: 2)),
         const SizedBox(height: 8),
-        const Text('Your Cat Video Studio',
-            style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
+        const Text('Your AI Content Manager',
+          style: TextStyle(fontSize: 25,
+            fontWeight: FontWeight.bold)),
         const SizedBox(height: 20),
-        Row(
-          children: [
-            stat('Daily Target', '3', Icons.flag_outlined),
-            const SizedBox(width: 12),
-            stat('Created Today', '$videoCount',
-                Icons.video_library_outlined),
-          ],
-        ),
-        const SizedBox(height: 20),
+        Row(children: [
+          stat('Daily Target', '3', Icons.flag_outlined),
+          const SizedBox(width: 10),
+          stat('Created Today', '0', Icons.video_library),
+        ]),
+        const SizedBox(height: 18),
         Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [Color(0xFF38245F), Color(0xFF191923)],
-            ),
-            borderRadius: BorderRadius.circular(20),
+              colors: [Color(0xFF38245F), panel]),
+            borderRadius: BorderRadius.circular(18),
           ),
-          child: const Column(
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('🐈 FUNNY CAT VIDEOS',
-                  style: TextStyle(color: Colors.white70)),
-              SizedBox(height: 12),
-              Text('3 MINUTES',
-                  style: TextStyle(
-                      fontSize: 30, fontWeight: FontWeight.bold)),
-              Text('တစ်နေ့ ၃ ပုဒ် • တစ်ပုဒ် ၃ မိနစ်'),
+              const Text('🐈 FUNNY CAT AI',
+                style: TextStyle(color: Colors.white70)),
+              const SizedBox(height: 10),
+              const Text('AUTO MODE',
+                style: TextStyle(fontSize: 24,
+                  fontWeight: FontWeight.bold)),
+              const Text('AI Content Discovery & Management'),
+              const SizedBox(height: 15),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Enable Auto Mode'),
+                subtitle: const Text(
+                  'Backend connection required'),
+                value: autoMode,
+                activeThumbColor: purple,
+                onChanged: (v) {
+                  setState(() => autoMode = v);
+                  message(v
+                    ? 'Auto Mode ကို UI မှာ ဖွင့်ထားပါတယ်။ '
+                      'Backend မချိတ်ရသေးပါ။'
+                    : 'Auto Mode ပိတ်လိုက်ပါပြီ။');
+                },
+              ),
             ],
           ),
         ),
-        const SizedBox(height: 20),
-        const Text('QUICK ACTIONS',
-            style: TextStyle(fontWeight: FontWeight.bold)),
-        const SizedBox(height: 12),
-        actionButton('Create New Video', Icons.add_circle_outline, () {
-          setState(() => selected = 1);
-        }),
-        const SizedBox(height: 12),
-        actionButton('Manage Schedule', Icons.calendar_month, () {
-          setState(() => selected = 2);
-        }),
-        const SizedBox(height: 20),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: panel,
-            borderRadius: BorderRadius.circular(15),
-          ),
-          child: Row(
-            children: [
-              const Icon(Icons.cloud_outlined, color: purple),
-              const SizedBox(width: 12),
-              Expanded(child: Text(status)),
-            ],
-          ),
-        ),
+        const SizedBox(height: 22),
+        const Text('QUICK ACCESS',
+          style: TextStyle(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 10),
+        tile(Icons.search, 'Find Hidden Content',
+          'Discover interesting cat videos',
+          onTap: () => setState(() => selected = 1)),
+        tile(Icons.movie_creation_outlined, 'Video Studio',
+          'Prepare videos for TikTok',
+          onTap: () => setState(() => selected = 2)),
+        tile(Icons.calendar_month, 'Content Schedule',
+          'Plan your publishing times',
+          onTap: () => setState(() => selected = 3)),
       ],
     );
   }
 
-  Widget createPage() {
+  Widget discoverPage() {
     return ListView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(18),
       children: [
-        const Text('CREATE VIDEO',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 20),
+        heading('CONTENT HUNTER',
+          subtitle: 'Find interesting content worldwide'),
+        tile(Icons.public, 'Global Discovery',
+          'Search permitted public sources'),
+        tile(Icons.auto_awesome, 'Hidden Gems',
+          'Find lesser-known cat stories'),
+        tile(Icons.trending_up, 'Trend Research',
+          'Analyze topics and audience interest'),
+        tile(Icons.shield_outlined, 'Copyright Review',
+          'Check source and usage permissions'),
+        const SizedBox(height: 15),
+        primaryButton('Start Content Research',
+          Icons.search, () {
+            message('Research Backend ချိတ်ဆက်ရန် လိုအပ်ပါသည်');
+          }),
+        const SizedBox(height: 15),
+        const Text(
+          'ရှာဖွေတွေ့ရှိတဲ့ Video တိုင်းကို '
+          'အသုံးပြုခွင့်စစ်ဆေးပြီးမှ အသုံးပြုမယ်။',
+          style: TextStyle(color: Colors.white54)),
+      ],
+    );
+  }
+
+  Widget studioPage() {
+    return ListView(
+      padding: const EdgeInsets.all(18),
+      children: [
+        heading('VIDEO STUDIO',
+          subtitle: 'Prepare your TikTok content'),
         Container(
-          height: 180,
+          height: 155,
           decoration: BoxDecoration(
             color: panel,
             borderRadius: BorderRadius.circular(18),
@@ -223,60 +284,157 @@ class _DashboardState extends State<Dashboard> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.pets, size: 65, color: purple),
-                SizedBox(height: 12),
+                Icon(Icons.pets, size: 55, color: purple),
+                SizedBox(height: 10),
                 Text('Funny Cat Video Studio'),
               ],
             ),
           ),
         ),
-        const SizedBox(height: 20),
-        const Text('Video Length'),
-        const SizedBox(height: 8),
-        const ListTile(
-          tileColor: panel,
-          leading: Icon(Icons.timer, color: purple),
-          title: Text('3 Minutes'),
-          subtitle: Text('180 seconds'),
-        ),
-        const SizedBox(height: 20),
-        actionButton('Generate AI Video', Icons.movie_creation, () {
-          notice('AI Video Engine ချိတ်ဆက်ရန် လိုအပ်ပါသည်');
-        }),
-        const SizedBox(height: 12),
-        const Text(
-          'AI Video Engine မချိတ်ဆက်ရသေးပါ။ '
-          'ချိတ်ဆက်ပြီးမှ ဗီဒီယိုအမှန်တကယ် ထုတ်လုပ်နိုင်ပါမည်။',
-          style: TextStyle(color: Colors.white54),
-        ),
+        const SizedBox(height: 18),
+        tile(Icons.video_file, 'Video Preparation',
+          'Prepare permitted source videos'),
+        tile(Icons.subtitles, 'Myanmar Subtitles',
+          'Burmese captions and subtitles'),
+        tile(Icons.graphic_eq, 'Voice & Audio',
+          'Voiceover and audio preparation'),
+        tile(Icons.image_outlined, 'Cover & Thumbnail',
+          'Prepare video covers'),
+        const SizedBox(height: 15),
+        primaryButton('Prepare Video',
+          Icons.movie_creation, () {
+            message('Video Processing Backend မချိတ်ဆက်ရသေးပါ');
+          }),
       ],
     );
   }
 
   Widget schedulePage() {
     return ListView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(18),
       children: [
-        const Text('VIDEO SCHEDULE',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 20),
-        for (final time in ['09:00 AM', '02:00 PM', '08:00 PM'])
+        heading('CONTENT SCHEDULE',
+          subtitle: 'Plan your TikTok publishing'),
+        for (final item in [
+          ['09:00 AM', 'Morning Video'],
+          ['02:00 PM', 'Afternoon Video'],
+          ['08:00 PM', 'Evening Video'],
+        ])
           Card(
             color: panel,
             child: ListTile(
-              leading: const Icon(Icons.video_camera_back,
-                  color: purple),
-              title: Text('Funny Cat Video'),
-              subtitle: Text(time),
-              trailing: const Icon(Icons.schedule),
+              leading: const Icon(Icons.schedule, color: purple),
+              title: Text(item[1]),
+              subtitle: Text(item[0]),
+              trailing: const Text('Planned',
+                style: TextStyle(color: Colors.white54)),
             ),
           ),
         const SizedBox(height: 12),
         const Text(
-          'ဤအချိန်များသည် စီစဉ်ထားသော နမူနာအချိန်များသာဖြစ်သည်။ '
-          'အလိုအလျောက်တင်ခြင်း မလုပ်ဆောင်သေးပါ။',
-          style: TextStyle(color: Colors.white54),
-        ),
+          'ဒီအချိန်တွေက နမူနာအချိန်များသာဖြစ်ပါတယ်။ '
+          'အမှန်တကယ် Schedule လုပ်ဖို့ Backend လိုအပ်ပါတယ်။',
+          style: TextStyle(color: Colors.white54)),
+      ],
+    );
+  }
+
+  Widget morePage() {
+    if (morePage == 'Analytics') {
+      return ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          heading('ANALYTICS'),
+          tile(Icons.visibility, 'Video Views', 'Waiting for TikTok data'),
+          tile(Icons.favorite, 'Likes', 'Waiting for TikTok data'),
+          tile(Icons.people, 'Followers', 'Waiting for TikTok data'),
+          TextButton(
+            onPressed: () => setState(() => morePage = 'More'),
+            child: const Text('Back'),
+          ),
+        ],
+      );
+    }
+
+    if (morePage == 'TikTok Account') {
+      return ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          heading('TIKTOK ACCOUNT'),
+          const Card(
+            color: panel,
+            child: ListTile(
+              leading: Icon(Icons.music_note, color: purple, size: 35),
+              title: Text('TikTok'),
+              subtitle: Text('Not connected'),
+            ),
+          ),
+          const SizedBox(height: 12),
+          primaryButton('Connect TikTok Account',
+            Icons.link, () {
+              message('Official TikTok OAuth ချိတ်ဆက်ရန် လိုအပ်ပါသည်');
+            }),
+          const SizedBox(height: 12),
+          const Text(
+            'Password ကို App ထဲမှာ မသိမ်းပါ။ '
+            'Official authorization နဲ့သာ ချိတ်ဆက်မယ်။',
+            style: TextStyle(color: Colors.white54)),
+          TextButton(
+            onPressed: () => setState(() => morePage = 'More'),
+            child: const Text('Back'),
+          ),
+        ],
+      );
+    }
+
+    if (morePage == 'Settings') {
+      return ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          heading('SETTINGS'),
+          SwitchListTile(
+            title: const Text('Notifications'),
+            value: notifications,
+            activeThumbColor: purple,
+            onChanged: (v) => setState(() => notifications = v),
+          ),
+          ListTile(
+            title: const Text('Daily Video Target'),
+            subtitle: const Text('3 videos per day'),
+            leading: const Icon(Icons.flag, color: purple),
+          ),
+          ListTile(
+            title: const Text('Language'),
+            subtitle: const Text('English UI / Myanmar Content'),
+            leading: const Icon(Icons.language, color: purple),
+          ),
+          TextButton(
+            onPressed: () => setState(() => morePage = 'More'),
+            child: const Text('Back'),
+          ),
+        ],
+      );
+    }
+
+    return ListView(
+      padding: const EdgeInsets.all(18),
+      children: [
+        heading('MANAGEMENT',
+          subtitle: 'Manage your channel'),
+        tile(Icons.music_note, 'TikTok Account',
+          'Connect your official account',
+          onTap: () => setState(
+            () => morePage = 'TikTok Account')),
+        tile(Icons.analytics_outlined, 'Analytics',
+          'Track channel performance',
+          onTap: () => setState(
+            () => morePage = 'Analytics')),
+        tile(Icons.settings, 'Settings',
+          'Manage app preferences',
+          onTap: () => setState(
+            () => morePage = 'Settings')),
+        tile(Icons.info_outline, 'About',
+          'Funny Cat AI Manager'),
       ],
     );
   }
